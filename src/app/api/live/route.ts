@@ -1,15 +1,13 @@
 import { hub, type Tick } from "@/lib/live";
-
+import type { QuotePatch } from "@/lib/quotes";
+import { MAX_WATCH, parseSymbols } from "@/lib/symbols";
 
 // GET /api/live?symbols=AAPL,MSFT,... -> Server-Sent Events: `hello` once, then `tick` per price change.
+// With &full=1 it sends `quote` events instead: every field once, then only the fields that changed.
 export async function GET(request: Request) {
-  const symbols = new Set(
-    (new URL(request.url).searchParams.get("symbols") ?? "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => /^[A-Za-z0-9.\-^=]{1,15}$/.test(s))
-      .slice(0, 80),
-  );
+  const params = new URL(request.url).searchParams;
+  const full = params.get("full") === "1";
+  const symbols = new Set(parseSymbols(params.get("symbols"), full ? MAX_WATCH : 80));
   if (!symbols.size) return new Response("symbols required", { status: 400 });
 
   const enc = new TextEncoder();
@@ -17,7 +15,10 @@ export async function GET(request: Request) {
   const stream = new ReadableStream({
     start(controller) {
       const write = (s: string) => { try { controller.enqueue(enc.encode(s)); } catch { cleanup(); } };
-      const client = { symbols, send: (t: Tick) => write(`event: tick\ndata: ${JSON.stringify(t)}\n\n`) };
+      const event = (name: string, data: unknown) => write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
+      const client = full
+        ? { symbols, sendQuote: (symbol: string, patch: QuotePatch) => event("quote", [symbol, patch]) }
+        : { symbols, send: (t: Tick) => event("tick", t) };
       write(`event: hello\ndata: ${JSON.stringify({ mode: hub.mode, symbols: symbols.size })}\n\n`);
       hub.add(client);
       const ping = setInterval(() => write(": ping\n\n"), 15000);

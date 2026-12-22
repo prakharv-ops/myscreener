@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CAP_SIZES, SNOWFLAKE_AXES, metricByKey } from "@/lib/metrics";
 import { useLive } from "@/lib/use-live";
@@ -34,7 +35,6 @@ export function ScreenerApp() {
   const [activeId, setActiveId] = useState("");
   const [alerts, setAlerts] = useState<ScreenAlert[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [hasMarketWatch, setHasMarketWatch] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false); // mobile only
   const [presetId, setPresetId] = useState<string | null>(null);
 
@@ -47,7 +47,6 @@ export function ScreenerApp() {
     loadSaved();
     loadAlerts();
     fetch("/api/facets").then((r) => r.json()).then((j) => {
-      setHasMarketWatch(Boolean(j.marketWatch));
       if (j.total) setCoverage({ total: j.total, analysed: j.analysed });
       if (j.markets) setFacets({ regions: j.regions ?? [], markets: j.markets, sectors: j.sectors ?? [], industries: j.industries ?? [] });
     }).catch(() => {});
@@ -194,11 +193,9 @@ export function ScreenerApp() {
             <span className={`h-1.5 w-1.5 rounded-full ${liveMode === "offline" ? "bg-red-400" : liveMode === "connecting" ? "bg-zinc-500" : "animate-pulse bg-emerald-400"}`} />
             {liveMode === "connecting" ? "connecting" : liveMode === "offline" ? "live feed offline" : liveMode.startsWith("finnhub") ? "live · Finnhub + Yahoo" : "live · Yahoo"}
           </span>
-          {hasMarketWatch && (
-            <a href="/market-watch" target="_blank" rel="noopener" className={btn} title="Open the real-time Market Watch (simulated prices)">
-              📡<span className="ml-1.5 hidden sm:inline">Market Watch</span>
-            </a>
-          )}
+          <Link href="/market-watch" className={btn} title="Live prices for the stocks you follow">
+            📡<span className="ml-1.5 hidden sm:inline">Market Watch</span>
+          </Link>
           <IdeasMenu activeId={presetId} onApply={applyPreset} />
           <SavedMenu saved={saved} activeId={activeId} onApply={applySaved} onSave={saveCurrent} onDelete={deleteSaved} onToggleAlerts={toggleAlerts} />
           <AlertsMenu alerts={alerts} onCheck={checkAlerts} onMarkSeen={markSeen} />

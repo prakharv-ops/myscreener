@@ -4,6 +4,8 @@ import { MAX_AXIS, MAX_TOTAL, METRIC_GROUPS, METRICS, SNOWFLAKE_AXES } from "@/l
 import { fmtMetric, fmtNum } from "@/lib/format";
 import type { LivePrice } from "@/lib/use-live";
 import type { StockRow } from "@/lib/screen";
+import { MAX_WATCH } from "@/lib/symbols";
+import { toggleWatched, useWatchlist } from "@/lib/watchlist";
 import type { AxisExplanation, AxisKey } from "@/lib/scoring";
 import { PriceChart } from "./PriceChart";
 import { ScoreBreakdown } from "./ScoreBreakdown";
@@ -39,6 +41,7 @@ function BigSnowflake({ row }: { row: StockRow }) {
 export function StockDrawer({ symbol, live, onClose }: { symbol: string | null; live: Record<string, LivePrice>; onClose: () => void }) {
   const [row, setRow] = useState<(StockRow & { description?: string | null; updated_at?: string; explain?: Record<AxisKey, AxisExplanation> | null }) | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const watchlist = useWatchlist();
 
   useEffect(() => {
     if (!symbol) return;
@@ -59,6 +62,8 @@ export function StockDrawer({ symbol, live, onClose }: { symbol: string | null; 
   if (!symbol) return null;
   const ready = loadedFor === symbol && row;
   const lp = live[symbol];
+  const watched = watchlist?.includes(symbol) ?? false;
+  const listFull = !watched && (watchlist?.length ?? 0) >= MAX_WATCH;
 
   return (
     <>
@@ -70,6 +75,9 @@ export function StockDrawer({ symbol, live, onClose }: { symbol: string | null; 
               <div className="text-xs text-zinc-500">{row.symbol} · {row.exchange} · {row.country}</div>
               <h2 className="mt-0.5 text-lg font-semibold leading-tight text-zinc-50">{row.name}</h2>
               <div className="mt-1 text-xs text-zinc-400">{[row.sector, row.industry].filter(Boolean).join(" · ") || "Sector not available yet"}</div>
+              <button onClick={() => toggleWatched(row.symbol)} disabled={listFull} aria-pressed={watched} className={`mt-2.5 rounded-lg border px-2.5 py-1 text-xs transition-colors disabled:opacity-40 ${watched ? "border-amber-400/40 bg-amber-400/10 text-amber-200" : "border-white/10 text-zinc-300 hover:bg-white/10"}`}>
+                {watched ? "✓ On Market Watch" : listFull ? `Market Watch is full (${MAX_WATCH})` : "+ Add to Market Watch"}
+              </button>
             </div>
           ) : (
             <div className="space-y-2"><div className="skeleton h-3 w-32" /><div className="skeleton h-5 w-56" /><div className="skeleton h-3 w-40" /></div>

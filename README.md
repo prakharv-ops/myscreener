@@ -45,7 +45,10 @@ Deployed on Railway from this repo; infrastructure is code in `.railway/railway.
 - Variables are set on Railway, not in the repo: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_PASSWORD`, `APP_SECRET`, `CRON_SECRET` (+ optional `FINNHUB_API_KEY`, `RESEND_API_KEY`, `ALERT_EMAIL_TO`, `ALERT_WEBHOOK_URLS`).
 
 ## Market Watch
-The 📡 link in the top bar opens [Market Watch](https://github.com/prakharv-ops/market-watch), a separate real-time watchlist app (React + Vite, NestJS, WebSockets) with simulated prices. Run it with `npm run dev` in its own checkout. In production the link appears once `MARKET_WATCH_URL` is set.
+The 📡 button opens `/market-watch`: live prices for up to 100 stocks you follow, picked from the whole universe or added from any stock's panel. Symbol, company and last price stay fixed while the other columns scroll.
+- `src/lib/live.ts` polls Yahoo's batch quotes every 5 s (only while someone is watching) and `/api/live?full=1` streams just the fields that changed.
+- `src/lib/quote-store.ts` keeps quotes outside React; each cell subscribes to one field, so only cells whose text changed re-render.
+- `src/lib/directory.ts` holds stock names in server memory for instant search. The watchlist is remembered per browser.
 
 ## Layout
 - `src/lib/metrics.ts` – metric registry (add a filter = add a column + one entry)

@@ -2,6 +2,7 @@
 //  - US symbols: Finnhub free WebSocket trades, if FINNHUB_API_KEY is set.
 //  - everything else (and US too when there is no key): Yahoo quote polling.
 import YahooFinance from "yahoo-finance2";
+import { diffQuote, toQuote, type QuotePatch } from "./quotes";
 
 export interface Tick {
   symbol: string; // Yahoo-style, as used everywhere in the app
@@ -9,13 +10,18 @@ export interface Tick {
   ts: number;
 }
 type Send = (t: Tick) => void;
-interface Client { symbols: Set<string>; send: Send }
+interface Client {
+  symbols: Set<string>;
+  send?: Send; // prices only (screener table)
+  sendQuote?: (symbol: string, patch: QuotePatch) => void; // full quote first, then only what changed (Market Watch)
+}
 
 const KEY = process.env.FINNHUB_API_KEY;
 const WS_URL = process.env.FINNHUB_WS_URL ?? "wss://ws.finnhub.io";
 const WS_CAP = Number(process.env.LIVE_WS_CAP ?? 30); // Finnhub free tier limit (docs/reviews say 30-50)
 const POLL_MS = Number(process.env.LIVE_POLL_MS ?? 5000);
-const POLL_CAP = 80;
+const POLL_CAP = 200; // one screener page (up to 80) plus a full watchlist (up to 100)
+const POLL_BATCH = 100; // symbols per Yahoo request
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 const isUS = (s: string) => !s.includes(".") && !s.includes("^"); // US tickers have no exchange suffix
@@ -25,6 +31,7 @@ const fromFinnhub = new Map<string, string>(); // BRK.B -> BRK-B
 class Hub {
   clients = new Set<Client>();
   last = new Map<string, Tick>();
+  quotes = new Map<string, QuotePatch>();
   ws: WebSocket | null = null;
   wsOpen = false;
   wsSubs = new Set<string>(); // Yahoo-style symbols currently subscribed upstream
@@ -39,7 +46,12 @@ class Hub {
 
   add(c: Client) {
     this.clients.add(c);
-    for (const s of c.symbols) { const t = this.last.get(s); if (t) c.send(t); } // replay cached prices
+    // replay cached prices
+    for (const s of c.symbols) {
+      const t = this.last.get(s), q = this.quotes.get(s);
+      if (t) c.send?.(t);
+      if (q) c.sendQuote?.(s, q);
+    }
     this.sync();
   }
   remove(c: Client) {
@@ -49,14 +61,23 @@ class Hub {
 
   emit(t: Tick) {
     this.last.set(t.symbol, t);
-    for (const c of this.clients) if (c.symbols.has(t.symbol)) c.send(t);
+    for (const c of this.clients) if (c.symbols.has(t.symbol)) c.send?.(t);
+  }
+  emitQuote(symbol: string, next: QuotePatch) {
+    const prev = this.quotes.get(symbol);
+    const patch = diffQuote(prev, next);
+    if (!patch) return;
+    this.quotes.set(symbol, { ...prev, ...patch });
+    for (const c of this.clients) if (c.symbols.has(symbol)) c.sendQuote?.(symbol, patch);
   }
 
   /** Reconcile upstream subscriptions with what connected clients currently look at. */
   sync() {
     const union = [...new Set([...this.clients].flatMap((c) => [...c.symbols]))];
     const wsWant = KEY ? union.filter(isUS).slice(0, WS_CAP) : [];
-    const pollWant = union.filter((s) => !wsWant.includes(s)).slice(0, POLL_CAP);
+    // Finnhub only sends prices, so stocks on a Market Watch are polled as well
+    const needQuote = new Set([...this.clients].flatMap((c) => (c.sendQuote ? [...c.symbols] : [])));
+    const pollWant = union.filter((s) => needQuote.has(s) || !wsWant.includes(s)).slice(0, POLL_CAP);
 
     // websocket
     if (!wsWant.length) this.closeWs();
@@ -77,7 +98,7 @@ class Hub {
     } else if (!this.pollTimer) {
       this.pollTimer = setInterval(() => void this.poll(), POLL_MS);
       void this.poll();
-    } else if (pollWant.some((s) => !this.last.has(s))) void this.poll(); // new symbol: don't wait for the next tick
+    } else if (pollWant.some((s) => !this.quotes.has(s))) void this.poll(); // new symbol: don't wait for the next tick
   }
   wsWant: string[] = [];
 
@@ -130,12 +151,16 @@ class Hub {
   async poll() {
     if (this.polling || !this.pollSymbols.length) return;
     this.polling = true;
+    const asked = this.pollSymbols;
     try {
-      const res = (await yf.quote(this.pollSymbols, {}, { validateResult: false })) as unknown as {
+      const batches = Array.from({ length: Math.ceil(asked.length / POLL_BATCH) }, (_, i) => asked.slice(i * POLL_BATCH, (i + 1) * POLL_BATCH));
+      const res = (await Promise.all(batches.map((b) => yf.quote(b, {}, { validateResult: false })))).flat() as unknown as {
         symbol: string; regularMarketPrice?: number; regularMarketTime?: Date | number;
       }[];
       for (const q of res) {
         if (typeof q.regularMarketPrice !== "number") continue;
+        this.emitQuote(q.symbol, toQuote(q as unknown as Record<string, unknown>));
+        if (this.wsSubs.has(q.symbol)) continue; // Finnhub's streamed price is fresher
         const prev = this.last.get(q.symbol);
         if (prev && prev.price === q.regularMarketPrice) continue; // only push changes
         const ts = q.regularMarketTime ? +new Date(q.regularMarketTime) : Date.now();
@@ -145,6 +170,8 @@ class Hub {
       console.warn("live poll failed:", (e as Error).message);
     } finally {
       this.polling = false;
+      // stocks added while this request was running shouldn't wait for the next interval
+      if (this.pollSymbols.some((s) => !asked.includes(s) && !this.quotes.has(s))) void this.poll();
     }
   }
 }
