@@ -44,6 +44,9 @@ Deployed on Railway from this repo; infrastructure is code in `.railway/railway.
 - **refresh**: same image, `npm run refresh` as a cron at 21:30 UTC (03:00 IST). The Mac launchd job at 06:30 IST stays as a backup.
 - Variables are set on Railway, not in the repo: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_PASSWORD`, `APP_SECRET`, `CRON_SECRET` (+ optional `FINNHUB_API_KEY`, `RESEND_API_KEY`, `ALERT_EMAIL_TO`, `ALERT_WEBHOOK_URLS`).
 
+## Market Watch
+The 📡 link in the top bar opens [Market Watch](https://github.com/prakharv-ops/market-watch), a separate real-time watchlist app (React + Vite, NestJS, WebSockets) with simulated prices. Run it with `npm run dev` in its own checkout. In production the link appears once `MARKET_WATCH_URL` is set.
+
 ## Layout
 - `src/lib/metrics.ts` – metric registry (add a filter = add a column + one entry)
 - `src/lib/scoring.ts` – Snowflake scoring rules (0–6 per axis)
