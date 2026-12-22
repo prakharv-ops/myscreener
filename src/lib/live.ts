@@ -13,7 +13,7 @@ type Send = (t: Tick) => void;
 interface Client {
   symbols: Set<string>;
   send?: Send; // prices only (screener table)
-  sendQuote?: (symbol: string, patch: QuotePatch) => void; // full quote first, then only what changed (Market Watch)
+  sendQuote?: (symbol: string, patch: QuotePatch) => void; // full quote first, then only what changed (watchlist)
 }
 
 const KEY = process.env.FINNHUB_API_KEY;
@@ -75,7 +75,7 @@ class Hub {
   sync() {
     const union = [...new Set([...this.clients].flatMap((c) => [...c.symbols]))];
     const wsWant = KEY ? union.filter(isUS).slice(0, WS_CAP) : [];
-    // Finnhub only sends prices, so stocks on a Market Watch are polled as well
+    // Finnhub only sends prices, so stocks on a watchlist are polled as well
     const needQuote = new Set([...this.clients].flatMap((c) => (c.sendQuote ? [...c.symbols] : [])));
     const pollWant = union.filter((s) => needQuote.has(s) || !wsWant.includes(s)).slice(0, POLL_CAP);
 

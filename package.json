@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/serve.mjs --dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/serve.mjs",
+    "build:market-watch": "npm --prefix market-watch ci --no-audit --no-fund && BASE_PATH=/market-watch/ npm --prefix market-watch run build",
     "lint": "eslint",
     "ingest": "tsx --env-file=.env.local scripts/ingest.mts",
     "alerts": "tsx --env-file-if-exists=.env.local scripts/run-alerts.mts",

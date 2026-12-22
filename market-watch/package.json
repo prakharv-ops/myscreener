@@ -1,0 +1,18 @@
+{
+  "name": "market-watch",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Real-time market watch: React (Vite) client, NestJS market-data simulator, WebSocket streaming",
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w backend && npm run build -w frontend",
+    "start": "npm run start:prod -w backend",
+    "test": "npm run test -w backend && npm run test -w frontend",
+    "lint": "oxlint backend/src backend/test backend/scripts frontend/src",
+    "load-test": "npm run load-test -w backend --"
+  },
+  "devDependencies": { "concurrently": "^10.1.0", "oxlint": "^1.98.0", "typescript": "^6.0.2" }
+}

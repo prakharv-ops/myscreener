@@ -4,8 +4,8 @@
 export const SESSION_COOKIE = "ms_session";
 export const SESSION_DAYS = 30;
 
-/** Auth is on whenever APP_PASSWORD is set. Production refuses to serve without it (see proxy.ts). */
-export const authEnabled = () => Boolean(process.env.APP_PASSWORD);
+/** The site is open to everyone unless REQUIRE_LOGIN=true, which then also needs APP_PASSWORD (see proxy.ts). */
+export const loginRequired = () => process.env.REQUIRE_LOGIN === "true";
 
 const enc = new TextEncoder();
 const b64url = (buf: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

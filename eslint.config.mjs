@@ -18,6 +18,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "market-watch/**", // has its own linter and tests
   ]),
 ]);
 

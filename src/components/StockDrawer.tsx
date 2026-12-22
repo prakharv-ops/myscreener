@@ -76,7 +76,7 @@ export function StockDrawer({ symbol, live, onClose }: { symbol: string | null; 
               <h2 className="mt-0.5 text-lg font-semibold leading-tight text-zinc-50">{row.name}</h2>
               <div className="mt-1 text-xs text-zinc-400">{[row.sector, row.industry].filter(Boolean).join(" · ") || "Sector not available yet"}</div>
               <button onClick={() => toggleWatched(row.symbol)} disabled={listFull} aria-pressed={watched} className={`mt-2.5 rounded-lg border px-2.5 py-1 text-xs transition-colors disabled:opacity-40 ${watched ? "border-amber-400/40 bg-amber-400/10 text-amber-200" : "border-white/10 text-zinc-300 hover:bg-white/10"}`}>
-                {watched ? "✓ On Market Watch" : listFull ? `Market Watch is full (${MAX_WATCH})` : "+ Add to Market Watch"}
+                {watched ? "✓ On watchlist" : listFull ? `Watchlist is full (${MAX_WATCH})` : "+ Add to watchlist"}
               </button>
             </div>
           ) : (

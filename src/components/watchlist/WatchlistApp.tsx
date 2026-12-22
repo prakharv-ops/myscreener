@@ -33,7 +33,7 @@ function useQuoteStream(store: QuoteStore, symbols: readonly string[]) {
   return status;
 }
 
-export function MarketWatchApp() {
+export function WatchlistApp() {
   const watchlist = useWatchlist();
   const symbols = watchlist ?? NONE;
   const [store] = useState(() => new QuoteStore());
@@ -64,7 +64,7 @@ export function MarketWatchApp() {
     <div className="flex h-dvh flex-col">
       <header className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-2.5">
         <Link href="/" className={btn}>←<span className="ml-1.5 hidden sm:inline">Screener</span></Link>
-        <h1 className="text-[15px] font-semibold tracking-tight text-zinc-50">Market Watch</h1>
+        <h1 className="text-[15px] font-semibold tracking-tight text-zinc-50">My Watchlist</h1>
         <span role="status" className="ml-auto flex items-center gap-1.5 text-xs text-zinc-400">
           <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
           {status === "live" ? "Live" : status === "offline" ? "Reconnecting…" : "Connecting…"}

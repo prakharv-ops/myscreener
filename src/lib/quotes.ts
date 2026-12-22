@@ -1,4 +1,4 @@
-// Live quote shape shared by the server hub and the Market Watch page, plus the pure helpers around it.
+// Live quote shape shared by the server hub and the watchlist page, plus the pure helpers around it.
 
 export interface Quote {
   price: number;

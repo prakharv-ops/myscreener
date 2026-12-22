@@ -37,7 +37,7 @@ Email: set `RESEND_API_KEY`, `ALERT_EMAIL_TO` (and `ALERT_EMAIL_FROM` for your v
 Select a saved screen and turn **Alerts on** (first run only records a baseline). `npm run alerts` (or `POST /api/alerts/run`, or the bell's **Check now**) re-runs every alert-enabled screen and records stocks that entered or left it; the bell shows unread ones. `npm run refresh` = ingest + alerts, suitable for a daily cron. For a hosted deploy, set `CRON_SECRET` and call `/api/alerts/run` with `Authorization: Bearer <secret>` (the in-app Check now button won't work once it's set).
 
 ## Login & hosting
-Set `APP_PASSWORD` to require a login (sessions are signed with `APP_SECRET`; 30 days). Production refuses to serve without `APP_PASSWORD`; local `npm run dev` stays open if it's unset.
+The site is open: anyone with the address can use it, including changing saved screens and alerts. Set `REQUIRE_LOGIN=true` and `APP_PASSWORD` to require a login (sessions are signed with `APP_SECRET`; 30 days).
 
 Deployed on Railway from this repo; infrastructure is code in `.railway/railway.ts` (`railway config plan` / `railway config apply`):
 - **web**: the Dockerfile's `next start`, health check `/api/health`, US East (next to Supabase).
@@ -45,7 +45,10 @@ Deployed on Railway from this repo; infrastructure is code in `.railway/railway.
 - Variables are set on Railway, not in the repo: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_PASSWORD`, `APP_SECRET`, `CRON_SECRET` (+ optional `FINNHUB_API_KEY`, `RESEND_API_KEY`, `ALERT_EMAIL_TO`, `ALERT_WEBHOOK_URLS`).
 
 ## Market Watch
-The 📡 button opens `/market-watch`: live prices for up to 100 stocks you follow, picked from the whole universe or added from any stock's panel. Symbol, company and last price stay fixed while the other columns scroll.
+The 📡 button opens `/market-watch`: a real-time table with simulated prices, built with React + Vite, NestJS and WebSockets in [`market-watch/`](market-watch/README.md). It stays public even when login is on, and can't reach the screener's data. `scripts/serve.mjs` runs it beside Next.js, and a rewrite in `next.config.ts` puts its pages, API and WebSocket on the same address. Build it once with `npm run build:market-watch` before `npm run dev` or `npm start`.
+
+## Watchlist
+The ⭐ button opens `/watchlist`: live Yahoo prices for up to 100 stocks you follow, picked from the whole universe or added from any stock's panel.
 - `src/lib/live.ts` polls Yahoo's batch quotes every 5 s (only while someone is watching) and `/api/live?full=1` streams just the fields that changed.
 - `src/lib/quote-store.ts` keeps quotes outside React; each cell subscribes to one field, so only cells whose text changed re-render.
 - `src/lib/directory.ts` holds stock names in server memory for instant search. The watchlist is remembered per browser.

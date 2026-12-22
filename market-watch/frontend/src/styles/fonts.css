@@ -1,0 +1,3 @@
+/* Closest open-source match to the reference design's typeface (picked by measuring letter widths). Self-hosted. */
+@import '@fontsource-variable/nunito-sans/wght.css';
+:root { --font: 'Nunito Sans Variable'; }

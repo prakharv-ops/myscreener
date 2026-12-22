@@ -1,0 +1,43 @@
+/*
+ * Every dimension is written in reference-design pixels and multiplied by --u, so the layout keeps the design's
+ * proportions at each breakpoint: 1px = 1px on desktop, slightly denser on laptops/tablets, compact on phones.
+ */
+:root {
+  --u: 1px;
+
+  --color-page: #f6f8fd;
+  --color-card: #ffffff;
+  --color-navy: #1c2540;
+  --color-ink: #05072b;
+  --color-heading: #2f3e70;
+  --color-icon: #465080;
+  --color-sort: #a4abc9;
+  --color-accent: #5166f8;
+  --color-chip: #eff0fa;
+  --color-field-border: #dbdef3;
+  --color-line: #eceef5;
+  --color-head-fixed: #f3f3fc;
+  --color-head: #f1f2f8;
+  --color-up: #08a45c;
+  --color-down: #f5333f;
+  --color-flash-up: #08a45c29;
+  --color-flash-down: #f5333f24;
+  --color-live: #01c275;
+  --color-scroll-thumb: #a4a6b5;
+  --color-scroll-track: #ecebf3;
+
+  font-family: var(--font), system-ui, sans-serif;
+  color: var(--color-ink);
+  background: var(--color-page);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+@media (max-width: 1399px) { :root { --u: 0.84px; } }
+@media (max-width: 767px) { :root { --u: 0.6px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+button { padding: 0; border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.trend-icon { width: calc(13 * var(--u)); height: calc(11 * var(--u)); margin-right: calc(7 * var(--u)); }

@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react";
 import { MAX_WATCH } from "./symbols";
 
-// The Market Watch list, remembered in this browser and shared by every component and tab.
+// The watchlist, remembered in this browser and shared by every component and tab.
 const KEY = "myscreener:watchlist";
 const DEFAULTS: readonly string[] = ["AAPL", "NVDA", "MSFT", "RELIANCE.NS", "TCS.NS", "HDFCBANK.NS", "7203.T", "ASML.AS", "HSBA.L"];
 

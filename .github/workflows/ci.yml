@@ -22,3 +22,12 @@ jobs:
       - name: Type-check + production build
         # no Supabase secrets in CI: the app builds (and its API falls back to mock data) without them
         run: npm run build
+      - name: Market Watch - install + build
+        run: npm run build:market-watch
+      - name: Market Watch - lint + tests
+        run: npm --prefix market-watch run lint && npm --prefix market-watch test
+      - name: 50 concurrent users through the screener's address
+        run: |
+          npm start &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -sf http://localhost:3000/market-watch/api/health
+          npm --prefix market-watch run load-test -- --url http://localhost:3000/market-watch --clients 50 --seconds 10

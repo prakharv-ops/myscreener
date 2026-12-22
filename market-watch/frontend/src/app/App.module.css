@@ -1,0 +1,20 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* never wider than the table, so its fixed column widths (and sticky offsets) always hold */
+  max-width: calc(2196 * var(--u));
+  max-height: calc(100dvh - 45px); /* long watchlists scroll inside, keeping header and scrollbar in view */
+  min-height: min(520px, calc(100dvh - 45px));
+  margin: calc(25 * var(--u)) auto 0;
+  width: calc(100% - 40 * var(--u));
+  border: 1px solid #eceffa;
+  border-top: 0;
+  border-radius: calc(22 * var(--u));
+  background: var(--color-card);
+  box-shadow: 0 6px 24px #5166f80d;
+}
+.card > :last-child { border-radius: 0 0 calc(21 * var(--u)) calc(21 * var(--u)); }
+@media (max-width: 767px) {
+  .card { width: 100%; min-height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+}

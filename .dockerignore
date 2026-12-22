@@ -3,9 +3,12 @@
 !.env.example
 .data
 node_modules
+**/node_modules
+**/dist
 .next
 .git
 .github
 .claude
 tests
+market-watch/docs
 *.log

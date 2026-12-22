@@ -1,0 +1,172 @@
+/* ---------- column widths (reference pixels), used for both the cells and the sticky offsets ---------- */
+.scroller {
+  --w-symbol: calc(162 * var(--u));
+  --w-company: calc(235 * var(--u));
+  --w-ltp: calc(140 * var(--u));
+  --w-changePct: calc(143 * var(--u));
+  --w-spacer: calc(125 * var(--u));
+  --w-dayHigh: calc(151 * var(--u));
+  --w-dayLow: calc(140 * var(--u));
+  --w-volume: calc(125 * var(--u));
+  --w-high52: calc(139 * var(--u));
+  --w-low52: calc(140 * var(--u));
+  --w-extra: calc(140 * var(--u));
+  --w-turnover: calc(180 * var(--u));
+  /* transparent borders inset the bar inside its 40px strip; elliptical corners compensate so it stays a pill */
+  --pill: calc(6.5 * var(--u)) / calc(26.5 * var(--u)) calc(26.5 * var(--u)) calc(13.5 * var(--u)) calc(13.5 * var(--u));
+
+  overflow: auto;
+  overscroll-behavior-x: contain; /* a sideways swipe must not trigger browser "back" */
+  -webkit-overflow-scrolling: touch;
+}
+.symbol { width: var(--w-symbol); left: 0; }
+.company { width: var(--w-company); left: var(--w-symbol); }
+.ltp { width: var(--w-ltp); left: calc(var(--w-symbol) + var(--w-company)); }
+.changePct { width: var(--w-changePct); }
+.spacer { width: var(--w-spacer); }
+.dayHigh { width: var(--w-dayHigh); }
+.dayLow { width: var(--w-dayLow); }
+.volume { width: var(--w-volume); }
+.high52 { width: var(--w-high52); }
+.low52 { width: var(--w-low52); }
+.open, .prevClose, .change, .avgPrice { width: var(--w-extra); }
+.turnover { width: var(--w-turnover); }
+
+/* ---------- table ---------- */
+.table {
+  width: 0; /* fixed layout: the columns above decide the width */
+  table-layout: fixed;
+  border-collapse: separate; /* collapsed borders don't travel with sticky cells */
+  border-spacing: 0;
+}
+
+/* header */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: calc(70 * var(--u));
+  padding: 0 calc(15 * var(--u));
+  border-top: 1px solid #e9ebf5;
+  border-right: 1px solid #e6e8f2;
+  border-bottom: 1px solid #e9ebf5;
+  background: var(--color-head);
+  color: var(--color-heading);
+  font-size: calc(18.5 * var(--u));
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+.head.sticky { z-index: 4; background: var(--color-head-fixed); }
+.head.symbol { padding-left: calc(30 * var(--u)); }
+.head.changePct { padding: 0 calc(12 * var(--u)) 0 calc(18 * var(--u)); }
+.sort {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  font-weight: inherit;
+}
+.sort svg { flex: none; width: calc(11 * var(--u)); height: calc(16 * var(--u)); fill: var(--color-sort); }
+.sort[data-direction='asc'] [data-arrow='asc'],
+.sort[data-direction='desc'] [data-arrow='desc'] { fill: var(--color-accent); }
+.symbol .sort { padding-right: calc(11 * var(--u)); }
+.ltp .sort { padding-right: calc(16 * var(--u)); }
+
+/* body */
+.cell {
+  height: calc(63 * var(--u));
+  padding: calc(11 * var(--u)) 0 calc(9 * var(--u)) calc(16 * var(--u));
+  border-right: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-card);
+  font-size: calc(20 * var(--u));
+  font-weight: 450;
+  line-height: calc(29 * var(--u));
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* digits keep their place while prices tick */
+}
+.cell.sticky { position: sticky; z-index: 1; }
+.cell.symbol {
+  padding-left: calc(30 * var(--u));
+  /* row lines start under the text, not at the card edge, as in the design */
+  border-bottom: 0;
+  background: linear-gradient(var(--color-line), var(--color-line)) calc(30 * var(--u)) 100% / 100% 1px no-repeat var(--color-card);
+  font-size: calc(20.5 * var(--u));
+  font-weight: 750;
+  letter-spacing: -0.025em; /* the longest symbols must fit the design's 162px column */
+}
+.cell.company { white-space: normal; }
+.cell.changePct { padding-left: calc(22 * var(--u)); }
+.strong { font-size: calc(20.5 * var(--u)); font-weight: 720; }
+.trend { font-weight: 600; }
+.trend[data-trend='up'] { color: var(--color-up); }
+.trend[data-trend='down'] { color: var(--color-down); }
+.placeholder {
+  display: block;
+  width: 60%;
+  height: 0.7em;
+  border-radius: 4px;
+  background: var(--color-chip);
+}
+
+/* shadow beside the fixed columns once something is hidden underneath them */
+.sticky.ltp::after {
+  content: '';
+  position: absolute;
+  inset: 0 -9px 0 auto;
+  width: 8px;
+  background: linear-gradient(90deg, #1c254017, transparent);
+  opacity: 0;
+  transition: opacity 150ms;
+  pointer-events: none;
+}
+.scroller[data-scrolled] .sticky.ltp::after { opacity: 1; }
+
+.empty { margin: 0; padding: calc(70 * var(--u)) 20px; border-top: 1px solid var(--color-line); text-align: center; color: var(--color-icon); }
+
+/* ---------- scrollbar: always visible, like the design ---------- */
+.scroller::-webkit-scrollbar { width: 10px; height: calc(40 * var(--u)); }
+.scroller::-webkit-scrollbar-corner { background: transparent; }
+.scroller::-webkit-scrollbar-track:horizontal {
+  margin: 0 calc(14 * var(--u)) 0 calc(31 * var(--u));
+  border: solid transparent;
+  border-width: calc(20 * var(--u)) 0 calc(7 * var(--u));
+  border-radius: var(--pill);
+  /* the design draws a small stop at the right-hand end of the track */
+  background: radial-gradient(circle at calc(100% - 7 * var(--u)) 50%, var(--color-scroll-thumb) calc(5.5 * var(--u)), transparent calc(6 * var(--u))) padding-box, var(--color-scroll-track) padding-box;
+}
+.scroller::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 99px;
+  background: var(--color-scroll-thumb) padding-box;
+}
+.scroller::-webkit-scrollbar-thumb:horizontal { border-width: calc(20 * var(--u)) 0 calc(7 * var(--u)); border-radius: var(--pill); }
+@supports not selector(::-webkit-scrollbar) {
+  .scroller { scrollbar-color: var(--color-scroll-thumb) var(--color-scroll-track); }
+}
+
+/* ---------- phones: three fixed columns must still leave room to scroll the rest ---------- */
+@media (max-width: 767px) {
+  .scroller {
+    --w-symbol: 90px;
+    --w-company: 82px;
+    --w-ltp: 76px;
+    --w-changePct: 92px;
+    --w-spacer: 0px;
+    --w-turnover: 118px;
+    --pill: 3px / 8px;
+  }
+  .spacer { display: none; }
+  .head { height: 40px; padding: 0 8px; }
+  .head.symbol, .cell.symbol { padding-left: 12px; }
+  .cell.symbol { background-position: 12px 100%; }
+  .cell { height: 48px; padding: 6px 0 6px 8px; line-height: 15px; }
+  .cell.changePct, .head.changePct { padding-left: 10px; }
+  .symbol .sort, .ltp .sort { padding-right: 0; }
+  .scroller::-webkit-scrollbar { height: 16px; }
+  .scroller::-webkit-scrollbar-track:horizontal { margin: 0 12px; background: var(--color-scroll-track) padding-box; }
+  .scroller::-webkit-scrollbar-track:horizontal, .scroller::-webkit-scrollbar-thumb:horizontal { border-width: 5px 0; }
+}

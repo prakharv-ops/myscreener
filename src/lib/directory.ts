@@ -1,4 +1,4 @@
-// Stock names for the Market Watch picker. A text search over 20,000 rows takes seconds in the database, so the
+// Stock names for the watchlist picker. A text search over 20,000 rows takes seconds in the database, so the
 // (small) name list is kept in server memory and searched there; it reloads in the background every 6 hours.
 import { createClient } from "@supabase/supabase-js";
 import { mockUniverse } from "./mock";

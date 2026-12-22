@@ -35,6 +35,7 @@ export function ScreenerApp() {
   const [activeId, setActiveId] = useState("");
   const [alerts, setAlerts] = useState<ScreenAlert[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
+  const [canLogOut, setCanLogOut] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false); // mobile only
   const [presetId, setPresetId] = useState<string | null>(null);
 
@@ -47,6 +48,7 @@ export function ScreenerApp() {
     loadSaved();
     loadAlerts();
     fetch("/api/facets").then((r) => r.json()).then((j) => {
+      setCanLogOut(Boolean(j.login));
       if (j.total) setCoverage({ total: j.total, analysed: j.analysed });
       if (j.markets) setFacets({ regions: j.regions ?? [], markets: j.markets, sectors: j.sectors ?? [], industries: j.industries ?? [] });
     }).catch(() => {});
@@ -193,20 +195,25 @@ export function ScreenerApp() {
             <span className={`h-1.5 w-1.5 rounded-full ${liveMode === "offline" ? "bg-red-400" : liveMode === "connecting" ? "bg-zinc-500" : "animate-pulse bg-emerald-400"}`} />
             {liveMode === "connecting" ? "connecting" : liveMode === "offline" ? "live feed offline" : liveMode.startsWith("finnhub") ? "live · Finnhub + Yahoo" : "live · Yahoo"}
           </span>
-          <Link href="/market-watch" className={btn} title="Live prices for the stocks you follow">
+          <a href="/market-watch" className={btn} title="Real-time Market Watch (simulated prices)">
             📡<span className="ml-1.5 hidden sm:inline">Market Watch</span>
+          </a>
+          <Link href="/watchlist" className={btn} title="Live prices for the stocks you follow">
+            ⭐<span className="ml-1.5 hidden sm:inline">Watchlist</span>
           </Link>
           <IdeasMenu activeId={presetId} onApply={applyPreset} />
           <SavedMenu saved={saved} activeId={activeId} onApply={applySaved} onSave={saveCurrent} onDelete={deleteSaved} onToggleAlerts={toggleAlerts} />
           <AlertsMenu alerts={alerts} onCheck={checkAlerts} onMarkSeen={markSeen} />
-          <button
-            onClick={async () => { await fetch("/api/login", { method: "DELETE" }); router.replace("/login"); router.refresh(); }}
-            className={`${btn} hidden sm:block`}
-            title="Log out"
-            aria-label="Log out"
-          >
-            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h6A1.5 1.5 0 0 1 12 4.5V7a.75.75 0 0 1-1.5 0V4.5h-6v11h6V13a.75.75 0 0 1 1.5 0v2.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 3 15.5v-11Zm10.72 2.47a.75.75 0 0 1 1.06 0l2.5 2.5a.75.75 0 0 1 0 1.06l-2.5 2.5a.75.75 0 1 1-1.06-1.06l1.22-1.22H8a.75.75 0 0 1 0-1.5h6.94l-1.22-1.22a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" /></svg>
-          </button>
+          {canLogOut && (
+            <button
+              onClick={async () => { await fetch("/api/login", { method: "DELETE" }); router.replace("/login"); router.refresh(); }}
+              className={`${btn} hidden sm:block`}
+              title="Log out"
+              aria-label="Log out"
+            >
+              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h6A1.5 1.5 0 0 1 12 4.5V7a.75.75 0 0 1-1.5 0V4.5h-6v11h6V13a.75.75 0 0 1 1.5 0v2.5a1.5 1.5 0 0 1-1.5 1.5h-6A1.5 1.5 0 0 1 3 15.5v-11Zm10.72 2.47a.75.75 0 0 1 1.06 0l2.5 2.5a.75.75 0 0 1 0 1.06l-2.5 2.5a.75.75 0 1 1-1.06-1.06l1.22-1.22H8a.75.75 0 0 1 0-1.5h6.94l-1.22-1.22a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" /></svg>
+            </button>
+          )}
         </div>
       </header>
 

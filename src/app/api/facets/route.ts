@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { loginRequired } from "@/lib/auth";
 import { mockUniverse } from "@/lib/mock";
 import { getPeerStats } from "@/lib/peers-server";
 
@@ -35,5 +36,5 @@ export async function GET() {
     }
   }
   for (const k of Object.keys(out) as Kind[]) out[k].sort((a, b) => b.count - a.count);
-  return Response.json({ regions: out.region, markets: out.country, sectors: out.sector, industries: out.industry, total, analysed });
+  return Response.json({ regions: out.region, markets: out.country, sectors: out.sector, industries: out.industry, total, analysed, login: loginRequired() });
 }
