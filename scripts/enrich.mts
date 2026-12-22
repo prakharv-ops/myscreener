@@ -4,14 +4,14 @@
 // Fills in full details (sector, ROE, margins, growth, returns, scores...) for rows that lack them,
 // biggest companies first, then refreshes the stalest ones. Time-boxed so it can run nightly;
 // the whole US universe fills in over a few nights. Symbols that keep failing are skipped after 3 tries.
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 import { loadPeerStats } from "./lib/peers-db.mjs";
 import { fetchDetail } from "./lib/yahoo-detail.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-const sb = createClient(url, key, { auth: { persistSession: false } });
+const sb = connect(url, key);
 
 const arg = (name: string, def: number) => {
   const i = process.argv.indexOf(`--${name}`);

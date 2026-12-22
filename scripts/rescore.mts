@@ -1,7 +1,7 @@
 // Usage: npm run rescore   (recomputes Snowflake scores from stored data; no Yahoo calls)
 // Builds fresh peer statistics first, so industry-relative checks reflect the current universe.
 // Reads only the columns scoring needs and writes back only the scores (whole-row rewrites hit statement timeouts).
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 import { SCORE_INPUT_COLUMNS, scoreAll } from "../src/lib/scoring";
 import type { StockRow } from "../src/lib/screen";
 import { loadPeerStats } from "./lib/peers-db.mjs";
@@ -9,7 +9,7 @@ import { loadPeerStats } from "./lib/peers-db.mjs";
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-const sb = createClient(url, key, { auth: { persistSession: false } });
+const sb = connect(url, key);
 
 const peers = await loadPeerStats(sb);
 console.log(`peer stats: ${peers.industry.size} industries, ${peers.sector.size} sectors`);

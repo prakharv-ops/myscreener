@@ -6,5 +6,7 @@ export PATH="/Users/apple/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 {
   echo "=== refresh started $(date) ==="
   npm run refresh
-  echo "=== refresh finished $(date) (exit $?) ==="
+  code=$?  # save it first: $(date) below would overwrite $?
+  echo "=== refresh finished $(date) (exit $code) ==="
 } >> .data/refresh.log 2>&1
+exit $code

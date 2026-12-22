@@ -2,7 +2,7 @@
 // Grows the universe beyond the US from free official exchange listings, then keeps the largest companies
 // per country (by USD market cap, from Yahoo batch quotes) until the whole universe reaches --max rows.
 // Quotas spread the room across countries so no single market dominates. Existing rows are never overwritten.
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 import * as XLSX from "xlsx";
 import { regionOf } from "../src/lib/regions";
 import { csv, fromHeader, toRows } from "./lib/parse.mjs";
@@ -14,7 +14,7 @@ const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const DRY = Boolean(process.env.DRY_RUN);
 if (!url || !key) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-const sb = createClient(url, key, { auth: { persistSession: false } });
+const sb = connect(url, key);
 
 const arg = (n: string, d: number) => { const i = process.argv.indexOf(`--${n}`); return i > -1 ? Number(process.argv[i + 1]) : d; };
 const MAX = arg("max", Number(process.env.UNIVERSE_MAX ?? 20000));

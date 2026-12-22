@@ -2,12 +2,12 @@
 // Loads every US-listed common stock / ADR from Nasdaq Trader's free official symbol directory
 // (Nasdaq, NYSE, NYSE American; no ETFs, test issues, warrants, units, rights or preferreds).
 // Existing rows are left untouched; new ones are inserted with name/exchange only.
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!process.env.DRY_RUN && (!url || !key)) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-const sb = createClient(url ?? "http://localhost", key ?? "x", { auth: { persistSession: false } });
+const sb = connect(url ?? "http://localhost", key ?? "x");
 
 const BASE = "https://www.nasdaqtrader.com/dynamic/SymDir";
 const EXCHANGES: Record<string, string> = { N: "NYSE", A: "NYSE American" }; // otherlisted: P (Arca), Z (BZX), V (IEX) are almost all ETFs

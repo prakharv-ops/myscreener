@@ -4,10 +4,10 @@
 // all but one as secondary (is_primary_listing = false); the screener hides secondary listings by default.
 // Preference: home-market listing > most traded (avg volume x price, in USD terms via market cap) > shortest symbol.
 // Also hidden by default: closed-end funds / unit trusts (the exchange lists exclude ETFs but not these) and SPAC shells.
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 import { isFundLike, normName as norm, pickPrimary } from "./lib/listings.mjs";
 
-const sb = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const sb = connect(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!);
 const DRY = Boolean(process.env.DRY_RUN);
 
 interface Row { symbol: string; name: string; country: string | null; industry: string | null; market_cap_usd: number | null; avg_volume: number | null; price: number | null; is_primary_listing: boolean }

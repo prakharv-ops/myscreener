@@ -1,14 +1,14 @@
 // Usage: npm run ingest            (reads scripts/tickers.txt, upserts into Supabase `stocks`)
 // Data source: yahoo-finance2 (unofficial; fine for personal use, swap provider here if needed).
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 import { loadPeerStats } from "./lib/peers-db.mjs";
 import { fetchDetail } from "./lib/yahoo-detail.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!process.env.DRY_RUN && (!url || !key)) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-const sb = createClient(url ?? "http://localhost", key ?? "x", { auth: { persistSession: false } });
+const sb = connect(url ?? "http://localhost", key ?? "x");
 
 const cli = process.argv.slice(2); // optional: npm run ingest -- AAPL MSFT
 const symbols = cli.length ? cli : readFileSync(new URL("./tickers.txt", import.meta.url), "utf8")

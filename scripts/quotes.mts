@@ -1,14 +1,14 @@
 // Usage: npm run quotes
 // Fast pass over EVERY row in `stocks`: Yahoo's batch quote endpoint (100 symbols/call) refreshes
 // price, market cap, PE, P/B, EPS, dividend yield, 1Y return and analyst rating.
-import { createClient } from "@supabase/supabase-js";
+import { connect } from "./lib/db.mjs";
 import { capToUsd, loadFx } from "./lib/fx.mjs";
 import { yf, num } from "./lib/yahoo-detail.mjs";
 
 const url = process.env.SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !key) throw new Error("Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
-const sb = createClient(url, key, { auth: { persistSession: false } });
+const sb = connect(url, key);
 
 const symbols: string[] = [];
 for (let from = 0; ; from += 1000) {
